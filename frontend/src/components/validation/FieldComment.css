@@ -1,0 +1,150 @@
+.field-comment {
+  position: fixed;
+  z-index: 1000;
+  padding: 14px 16px;
+  background: var(--text-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.45);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.field-comment--below {
+  animation: field-comment-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.field-comment--above {
+  animation: field-comment-in-above 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes field-comment-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+@keyframes field-comment-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+.field-comment__arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--text-strong);
+  transform: rotate(45deg);
+}
+
+.field-comment--below .field-comment__arrow {
+  top: -6px;
+}
+
+.field-comment--above .field-comment__arrow {
+  bottom: -6px;
+}
+
+.field-comment__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.field-comment__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.field-comment--review .field-comment__title {
+  color: #fcd34d;
+}
+
+.field-comment--fail .field-comment__title {
+  color: #fca5a5;
+}
+
+.field-comment__close {
+  padding: 0 4px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.field-comment__close:hover {
+  color: #ffffff;
+}
+
+.field-comment__message {
+  overflow-wrap: anywhere;
+}
+
+.field-comment__more {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  color: #cbd5e1;
+  font-size: 12.5px;
+}
+
+.field-comment__more li + li {
+  margin-top: 4px;
+}
+
+.field-comment__more strong {
+  color: #e2e8f0;
+}
+
+.field-comment__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.field-comment__source {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.field-comment__apply {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: var(--primary);
+  border: none;
+  border-radius: 999px;
+  color: var(--on-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.field-comment__apply:hover {
+  background: #6366f1;
+}
+
+/* Unusual but possibly correct: calmer colours and a confirm button. */
+
+.field-comment--unusual .field-comment__title {
+  color: #a5b4fc;
+}
+
+.field-comment__hint {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-sm);
+  color: #cbd5e1;
+  font-size: 12.5px;
+}

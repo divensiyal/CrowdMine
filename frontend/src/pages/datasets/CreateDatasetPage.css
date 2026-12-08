@@ -9,7 +9,7 @@
 }
 
 .create-dataset-back {
-  color: #333;
+  color: var(--text-strong);
   text-decoration: none;
   font-size: 14px;
 }
@@ -23,7 +23,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .create-dataset-header h1 {
@@ -33,12 +33,12 @@
 
 .create-dataset-header p:last-child {
   margin: 0;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .create-dataset-card {
-  background: #fff;
-  border: 1px solid #e5e5e5;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px;
 }
@@ -57,7 +57,7 @@
 
 .optional-label {
   margin-left: 8px;
-  color: #888;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 400;
 }
@@ -68,9 +68,9 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 1px solid #d8d8d8;
+  border: 1px solid var(--border);
   border-radius: 9px;
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   outline: none;
 }
@@ -78,7 +78,7 @@
 .create-dataset-field input:focus,
 .create-dataset-field textarea:focus,
 .create-dataset-field select:focus {
-  border-color: #222;
+  border-color: var(--primary);
 }
 
 .create-dataset-field textarea {
@@ -86,7 +86,7 @@
 }
 
 .create-dataset-field small {
-  color: #777;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -116,15 +116,15 @@
 }
 
 .create-dataset-cancel {
-  border: 1px solid #ddd;
-  background: #fff;
-  color: #333;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
 }
 
 .create-dataset-submit {
   border: none;
-  background: #111;
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 

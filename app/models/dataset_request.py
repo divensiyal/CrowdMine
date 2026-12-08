@@ -14,6 +14,9 @@ class DatasetRequest(Base):
     description = Column(Text, nullable=True)
 
     target_records = Column(Integer, nullable=False)
+
+    # One of app.core.categories.CATEGORIES; empty for older requests.
+    category = Column(String(50), nullable=True)
     status = Column(String(30), default="draft", nullable=False)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())

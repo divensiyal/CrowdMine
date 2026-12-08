@@ -1,0 +1,54 @@
+[
+  {
+    "field_name": "age",
+    "data_type": "integer",
+    "is_required": true,
+    "min_value": 18,
+    "max_value": 80,
+    "allowed_values": null
+  },
+  {
+    "field_name": "monthly_income",
+    "data_type": "number",
+    "is_required": true,
+    "min_value": 0,
+    "max_value": null,
+    "allowed_values": null
+  },
+  {
+    "field_name": "monthly_spend",
+    "data_type": "number",
+    "is_required": true,
+    "min_value": 0,
+    "max_value": null,
+    "allowed_values": null
+  },
+  {
+    "field_name": "visits_per_month",
+    "data_type": "integer",
+    "is_required": true,
+    "min_value": 0,
+    "max_value": 60,
+    "allowed_values": null
+  },
+  {
+    "field_name": "satisfaction",
+    "data_type": "integer",
+    "is_required": true,
+    "min_value": 1,
+    "max_value": 5,
+    "allowed_values": null
+  },
+  {
+    "field_name": "gender",
+    "data_type": "string",
+    "is_required": true,
+    "min_value": null,
+    "max_value": null,
+    "allowed_values": [
+      "Male",
+      "Female",
+      "Other"
+    ]
+  }
+]

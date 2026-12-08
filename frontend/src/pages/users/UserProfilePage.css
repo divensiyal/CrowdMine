@@ -1,0 +1,53 @@
+.user-profile__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 36px;
+  padding: 28px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.user-profile__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-lg);
+  color: var(--on-primary);
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.user-profile__header h1 {
+  color: var(--text-strong);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.user-profile__header p {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.user-profile__stats {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+}
+
+.user-profile__stats dt {
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+.user-profile__stats dd {
+  color: var(--text-strong);
+  font-size: 24px;
+  font-weight: 800;
+}

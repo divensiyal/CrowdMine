@@ -13,18 +13,18 @@
   margin-bottom: 24px;
   font-size: 14px;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .schema-back:hover {
-  color: #111827;
+  color: var(--text-strong);
 }
 
 .schema-eyebrow {
   margin-bottom: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -32,20 +32,20 @@
 .schema-header h1 {
   margin-bottom: 10px;
   font-size: 32px;
-  color: #111827;
+  color: var(--text-strong);
 }
 
 .schema-description {
   max-width: 650px;
   font-size: 15px;
   line-height: 1.6;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .schema-section {
   padding: 28px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
 }
 
@@ -60,27 +60,27 @@
 .schema-section-header h2 {
   margin-bottom: 6px;
   font-size: 18px;
-  color: #111827;
+  color: var(--text-strong);
 }
 
 .schema-section-header p {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .schema-add-button {
   flex-shrink: 0;
   padding: 10px 14px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #374151;
+  background: var(--surface);
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
 
 .schema-add-button:hover {
-  background: #f3f4f6;
+  background: var(--surface-muted);
 }
 
 .schema-fields {
@@ -93,9 +93,9 @@
   display: flex;
   gap: 16px;
   padding: 20px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #f9fafb;
+  background: var(--surface-subtle);
 }
 
 .schema-field-number {
@@ -106,8 +106,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #111827;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 13px;
   font-weight: 600;
 }
@@ -131,23 +131,23 @@
 .form-group label {
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #ffffff;
-  color: #111827;
+  background: var(--surface);
+  color: var(--text-strong);
   outline: none;
 }
 
 .form-group input:focus,
 .form-group select:focus {
-  border-color: #111827;
+  border-color: var(--primary);
 }
 
 .schema-field-footer {
@@ -162,7 +162,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #4b5563;
+  color: var(--text);
 }
 
 .schema-remove-button {
@@ -193,20 +193,20 @@
 }
 
 .schema-cancel-button {
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #374151;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .schema-submit-button {
   border: none;
-  background: #111827;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   cursor: pointer;
 }
 
 .schema-submit-button:hover {
-  background: #1f2937;
+  background: var(--primary-hover);
 }
 
 @media (max-width: 768px) {

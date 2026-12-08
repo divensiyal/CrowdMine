@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { discoverRequests } from "../../services/api/requests";
 import { getSchemaFields } from "../../services/api/schema";
 import { uploadContributionFile } from "../../services/api/uploads";
+import { precheckFile } from "../../services/api/aiValidation";
 
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorState from "../../components/common/ErrorState";
+import FilePrecheck from "../../components/validation/FilePrecheck";
+import RecordEntry from "../../components/validation/RecordEntry";
+import ValidationSummary from "../../components/validation/ValidationSummary";
 
 import "./ContributePage.css";
 
@@ -22,6 +26,15 @@ function ContributePage() {
 
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
+
+  // "upload" a file, or "enter" records by hand.
+  const [mode, setMode] = useState("upload");
+
+  // The AI check of the chosen file, run as soon as it is chosen:
+  // { state: "checking" | "done" | "error", result?, error? } or null.
+  const [precheck, setPrecheck] = useState(null);
+  const latestPrecheck = useRef(0);
+  const fileInput = useRef(null);
 
   useEffect(() => {
     async function loadContributionRequest() {
@@ -44,8 +57,12 @@ function ContributePage() {
 
         setRequest(selectedRequest);
 
-        // Schema is a separate API resource.
-        const fields = await getSchemaFields(Number(id));
+        // The discover response already carries each request's schema.
+        // The separate schema endpoint is only open to the request's
+        // owner, so contributors must not depend on it.
+        const fields =
+          selectedRequest.schema ??
+          (await getSchemaFields(Number(id)));
 
         setSchemaFields(fields || []);
       } catch (error) {
@@ -66,7 +83,7 @@ function ContributePage() {
     loadContributionRequest();
   }, [id]);
 
-  function handleFileChange(event) {
+  async function handleFileChange(event) {
     const file = event.target.files?.[0];
 
     setError("");
@@ -74,14 +91,38 @@ function ContributePage() {
 
     if (!file) {
       setSelectedFile(null);
+      setPrecheck(null);
       return;
     }
 
     setSelectedFile(file);
+
+    // Check the file straight away, before it is uploaded. Only the
+    // newest file's result is shown if the user picks several in a row.
+    const checkNumber = ++latestPrecheck.current;
+    setPrecheck({ state: "checking" });
+
+    try {
+      const precheckResult = await precheckFile(Number(id), file);
+      if (checkNumber === latestPrecheck.current) {
+        setPrecheck({ state: "done", result: precheckResult });
+      }
+    } catch (precheckError) {
+      if (checkNumber === latestPrecheck.current) {
+        setPrecheck({ state: "error", error: precheckError.message });
+      }
+    }
+  }
+
+  function chooseAnotherFile() {
+    if (fileInput.current) {
+      fileInput.current.value = "";
+      fileInput.current.click();
+    }
   }
 
   async function handleSubmit(event) {
-    event.preventDefault();
+    event?.preventDefault();
 
     if (!selectedFile) {
       setError("Please select a file to upload.");
@@ -99,6 +140,8 @@ function ContributePage() {
       );
 
       setResult(response);
+      setPrecheck(null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       console.error(
         "Contribution upload failed:",
@@ -113,6 +156,13 @@ function ContributePage() {
       setUploading(false);
     }
   }
+
+  // Image fields get a photo picker in each record, next to the
+  // record's other fields.
+  const canEnterRecords = schemaFields.length > 0;
+  const asksForPhotos = schemaFields.some(
+    (field) => field.data_type === "image"
+  );
 
   if (loading) {
     return <LoadingSpinner />;
@@ -167,21 +217,23 @@ function ContributePage() {
             {result.contribution_id}
           </p>
 
-          {result.validation && (
-            <p>
-              Validation:{" "}
-              {result.validation.valid
-                ? "Valid"
-                : "Invalid"}
-            </p>
-          )}
+          <p>
+            It was checked automatically. Review the
+            results below before contributing more.
+          </p>
         </div>
       )}
 
-      <form
-        className="contribute-form"
-        onSubmit={handleSubmit}
-      >
+      {result?.ai_validation && (
+        <div className="contribute-check">
+          <ValidationSummary
+            summary={result.ai_validation}
+            reportLink={`/contributions/${result.contribution_id}`}
+          />
+        </div>
+      )}
+
+      <div className="contribute-form">
         <section className="contribute-card">
           <div className="contribute-section-header">
             <h2>Required Data</h2>
@@ -235,13 +287,69 @@ function ContributePage() {
           )}
         </section>
 
+        <div
+          className="contribute-tabs"
+          role="tablist"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "upload"}
+            className={mode === "upload" ? "contribute-tab contribute-tab--active" : "contribute-tab"}
+            onClick={() => setMode("upload")}
+          >
+            Upload a file
+          </button>
+
+          {canEnterRecords && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "enter"}
+              className={mode === "enter" ? "contribute-tab contribute-tab--active" : "contribute-tab"}
+              onClick={() => setMode("enter")}
+            >
+              Enter records
+            </button>
+          )}
+        </div>
+
+        {mode === "enter" && canEnterRecords ? (
+          <section className="contribute-card">
+            <div className="contribute-section-header">
+              <h2>Enter Records</h2>
+
+              <p>
+                {asksForPhotos
+                  ? "Add one row per photo: choose the photo and type its details. Each photo is checked by the AI as soon as you choose it, and the details as you type."
+                  : "Type your records below. Each one is checked against the data already collected for this request as you go, and again when you submit."}
+              </p>
+            </div>
+
+            <RecordEntry
+              requestId={Number(id)}
+              schemaFields={schemaFields}
+              onSubmitted={(response) => {
+                setResult(response);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          </section>
+        ) : (
+      <form
+        className="contribute-form"
+        onSubmit={handleSubmit}
+      >
         <section className="contribute-card">
           <div className="contribute-section-header">
             <h2>Upload Dataset</h2>
 
             <p>
-              Upload a file containing the requested
-              data.
+              Upload a CSV, JSON or text file with the
+              requested data, a single image, or a ZIP
+              of images (optionally with a CSV listing
+              each image's details). The AI checks it
+              the moment you choose it.
             </p>
           </div>
 
@@ -270,10 +378,20 @@ function ContributePage() {
           </label>
 
           <input
+            ref={fileInput}
             id="contribution-file"
             type="file"
+            accept=".csv,.json,.txt,.zip,.jpg,.jpeg,.png,.gif,.bmp,.webp,.tif,.tiff"
             className="contribute-file-input"
             onChange={handleFileChange}
+          />
+
+          <FilePrecheck
+            precheck={precheck}
+            uploading={uploading}
+            onChooseAnother={chooseAnotherFile}
+            onUploadAnyway={() => handleSubmit()}
+            onDismiss={() => setPrecheck(null)}
           />
         </section>
 
@@ -293,11 +411,13 @@ function ContributePage() {
             }
           >
             {uploading
-              ? "Uploading..."
+              ? "Uploading and checking..."
               : "Upload Contribution"}
           </button>
         </div>
       </form>
+        )}
+      </div>
     </div>
   );
 }

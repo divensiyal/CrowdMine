@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_user
 from app.database.connection import get_db
 from app.models.contribution import Contribution
+from app.models.dataset_request import DatasetRequest
 from app.models.user import User
 from app.schemas.contribution import (
     ContributionCreate,
@@ -55,9 +56,18 @@ def get_contribution(
     current_user: User = Depends(get_current_user)
 ):
     contribution = db.query(Contribution).filter(
-        Contribution.id == contribution_id,
-        Contribution.user_id == current_user.id
+        Contribution.id == contribution_id
     ).first()
+
+    # The contributor and the owner of the request it was made to may see
+    # it; anyone else gets "not found", as before.
+    if contribution and contribution.user_id != current_user.id:
+        dataset_request = db.query(DatasetRequest).filter(
+            DatasetRequest.id == contribution.request_id
+        ).first()
+
+        if not dataset_request or dataset_request.user_id != current_user.id:
+            contribution = None
 
     if not contribution:
         raise HTTPException(

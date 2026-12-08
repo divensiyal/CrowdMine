@@ -40,6 +40,20 @@ export async function closeRequest(requestId) {
   });
 }
 
-export async function discoverRequests() {
-  return apiClient("/api/requests/discover");
+// Publishes a closed request again so it can collect more data.
+export async function reopenRequest(requestId) {
+  return apiClient(`/api/requests/${requestId}/reopen`, {
+    method: "PUT",
+  });
+}
+
+// Other people's published requests, optionally filtered by words
+// (q) and by category.
+export async function discoverRequests({ q, category } = {}) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (category) params.set("category", category);
+  const query = params.toString();
+
+  return apiClient(`/api/requests/discover${query ? `?${query}` : ""}`);
 }

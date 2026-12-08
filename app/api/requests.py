@@ -1,5 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
+
+from app.core.categories import DEFAULT_CATEGORY
+from app.models.contribution import Contribution
 
 from app.database.connection import get_db
 from app.models.dataset_request import DatasetRequest
@@ -32,7 +36,8 @@ def create_request(
         user_id=current_user.id,
         title=request.title,
         description=request.description,
-        target_records=request.target_records
+        target_records=request.target_records,
+        category=request.category
     )
 
     db.add(new_request)
@@ -45,6 +50,7 @@ def create_request(
         "title": new_request.title,
         "description": new_request.description,
         "target_records": new_request.target_records,
+        "category": new_request.category,
         "user_id": current_user.id
     }
 
@@ -71,13 +77,49 @@ def get_requests(
 
 @router.get("/discover")
 def discover_requests(
+    q: str | None = None,
+    category: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    requests = db.query(DatasetRequest).filter(
+    # Other people's published requests, optionally filtered by words in
+    # the title or description and by category ("Other" also matches
+    # requests with no category).
+    query = db.query(DatasetRequest).filter(
         DatasetRequest.status == "published",
         DatasetRequest.user_id != current_user.id
-    ).all()
+    )
+
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        query = query.filter(or_(
+            DatasetRequest.title.ilike(pattern),
+            DatasetRequest.description.ilike(pattern),
+        ))
+
+    if category:
+        if category == DEFAULT_CATEGORY:
+            query = query.filter(or_(
+                DatasetRequest.category == category,
+                DatasetRequest.category.is_(None),
+            ))
+        else:
+            query = query.filter(DatasetRequest.category == category)
+
+    requests = query.order_by(DatasetRequest.created_at.desc()).all()
+
+    owners = {
+        user.id: user.username
+        for user in db.query(User).filter(
+            User.id.in_({request.user_id for request in requests})
+        ).all()
+    }
+    contribution_counts = dict(
+        db.query(Contribution.request_id, func.count(Contribution.id))
+        .filter(Contribution.request_id.in_([request.id for request in requests]))
+        .group_by(Contribution.request_id)
+        .all()
+    )
 
     result = []
 
@@ -106,6 +148,9 @@ def discover_requests(
             "description": request.description,
             "target_records": request.target_records,
             "status": request.status,
+            "category": request.category or DEFAULT_CATEGORY,
+            "owner_username": owners.get(request.user_id),
+            "contribution_count": contribution_counts.get(request.id, 0),
             "created_at": request.created_at,
             "schema": schema_fields
         })
@@ -168,6 +213,9 @@ def update_request(
     if request_data.target_records is not None:
         request.target_records = request_data.target_records
 
+    if request_data.category is not None:
+        request.category = request_data.category
+
     db.commit()
     db.refresh(request)
 
@@ -177,6 +225,7 @@ def update_request(
         "title": request.title,
         "description": request.description,
         "target_records": request.target_records,
+        "category": request.category,
         "status": request.status
     }
 
@@ -283,6 +332,45 @@ def close_request(
 
     return {
         "message": "Dataset request closed successfully!",
+        "request_id": request.id,
+        "status": request.status
+    }
+
+# ---------------------------------------------------------
+# REOPEN DATASET REQUEST
+# ---------------------------------------------------------
+
+@router.put("/{request_id}/reopen")
+def reopen_request(
+    request_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # A closed request can be published again to collect more data.
+    request = db.query(DatasetRequest).filter(
+        DatasetRequest.id == request_id,
+        DatasetRequest.user_id == current_user.id
+    ).first()
+
+    if not request:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset request not found"
+        )
+
+    if request.status != "closed":
+        raise HTTPException(
+            status_code=400,
+            detail="Only closed requests can be reopened"
+        )
+
+    request.status = "published"
+
+    db.commit()
+    db.refresh(request)
+
+    return {
+        "message": "Dataset request reopened successfully!",
         "request_id": request.id,
         "status": request.status
     }

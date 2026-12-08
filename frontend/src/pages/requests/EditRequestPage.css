@@ -15,11 +15,11 @@
 
 .edit-request-header p {
   margin: 0;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .edit-request-back {
-  color: #333;
+  color: var(--text-strong);
   text-decoration: none;
   font-size: 14px;
 }
@@ -29,8 +29,8 @@
 }
 
 .edit-request-card {
-  background: #fff;
-  border: 1px solid #e5e5e5;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px;
 }
@@ -52,7 +52,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 1px solid #d8d8d8;
+  border: 1px solid var(--border);
   border-radius: 10px;
   font: inherit;
   outline: none;
@@ -60,7 +60,7 @@
 
 .edit-request-field input:focus,
 .edit-request-field textarea:focus {
-  border-color: #222;
+  border-color: var(--primary);
 }
 
 .edit-request-field textarea {
@@ -84,15 +84,15 @@
 }
 
 .edit-request-cancel {
-  border: 1px solid #ddd;
-  color: #333;
-  background: #fff;
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  background: var(--surface);
 }
 
 .edit-request-save {
   border: none;
-  background: #111;
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .edit-request-save:disabled {
@@ -120,4 +120,13 @@
 .edit-request-error {
   color: #b42318;
   margin-bottom: 20px;
+}
+.edit-request-field select {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-strong);
+  font-size: 15px;
 }

@@ -7,6 +7,11 @@ import { getMyRequests } from "../../services/api/requests";
 import { getMyContributions } from "../../services/api/contributions";
 import { getDatasets } from "../../services/api/datasets";
 
+import {
+  DatabaseIcon,
+  RequestIcon,
+  UploadIcon,
+} from "../../components/common/Icons";
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorState from "../../components/common/ErrorState";
 
@@ -89,10 +94,23 @@ function DashboardPage() {
             and datasets from one place.
           </p>
         </div>
+
+        <div className="dashboard-header__actions">
+          <Link to="/explore" className="dashboard-header__secondary">
+            Explore requests
+          </Link>
+          <Link to="/requests/create" className="dashboard-header__primary">
+            + New request
+          </Link>
+        </div>
       </div>
 
       <div className="dashboard-grid">
-        <div className="dashboard-card">
+        <div className="dashboard-card dashboard-card--indigo">
+          <span className="dashboard-card__icon">
+            <RequestIcon />
+          </span>
+
           <span className="dashboard-card__label">
             Active Requests
           </span>
@@ -107,7 +125,11 @@ function DashboardPage() {
           </p>
         </div>
 
-        <div className="dashboard-card">
+        <div className="dashboard-card dashboard-card--violet">
+          <span className="dashboard-card__icon">
+            <UploadIcon />
+          </span>
+
           <span className="dashboard-card__label">
             Contributions
           </span>
@@ -121,7 +143,11 @@ function DashboardPage() {
           </p>
         </div>
 
-        <div className="dashboard-card">
+        <div className="dashboard-card dashboard-card--teal">
+          <span className="dashboard-card__icon">
+            <DatabaseIcon />
+          </span>
+
           <span className="dashboard-card__label">
             Datasets
           </span>

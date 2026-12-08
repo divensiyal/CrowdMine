@@ -22,6 +22,9 @@ import EditRequestPage from "../pages/requests/EditRequestPage";
 import CreateDatasetPage from "../pages/datasets/CreateDatasetPage";
 import EditDatasetPage from "../pages/datasets/EditDatasetPage";
 import HomePage from "../pages/HomePage";
+import ExplorePage from "../pages/explore/ExplorePage";
+import SearchPage from "../pages/search/SearchPage";
+import UserProfilePage from "../pages/users/UserProfilePage";
 
 function AppRoutes() {
   return (
@@ -39,6 +42,10 @@ function AppRoutes() {
         element={<RegisterPage />}
       />
 
+      {/* Public: search and user profiles show only public information */}
+      <Route path="/search" element={<SearchPage />} />
+      <Route path="/users/:username" element={<UserProfilePage />} />
+
       {/* Protected Routes */}
 
       <Route
@@ -54,6 +61,11 @@ function AppRoutes() {
         <Route
           path="/dashboard"
           element={<DashboardPage />}
+        />
+
+        <Route
+          path="/explore"
+          element={<ExplorePage />}
         />
 
         <Route

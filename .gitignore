@@ -6,3 +6,5 @@ __pycache__/
 .vscode/
 .idea/
 uploads/
+# CLIP models (~740 MB): fetch with `python -m evaluation.download_clip`
+ai_models/

@@ -2,6 +2,8 @@ import csv
 import json
 from pathlib import Path
 
+from app.services.image_archive import check_archive
+
 
 def validate_file(file_path: str) -> dict:
     path = Path(file_path)
@@ -51,6 +53,9 @@ def validate_file(file_path: str) -> dict:
                     "valid": False,
                     "errors": ["Text file is empty"]
                 }
+
+        elif extension == ".zip":
+            return check_archive(str(path))
 
         else:
             return {

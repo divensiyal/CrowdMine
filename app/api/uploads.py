@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.core.dependencies import get_current_user
 from app.database.connection import get_db
 from app.models.contribution import Contribution
 from app.models.dataset_request import DatasetRequest
 from app.models.user import User
+from app.services.contribution_validation import check_uploaded_contribution
 from app.services.data_validation import validate_file
 from app.services.file_upload import save_uploaded_file
 
@@ -45,16 +47,28 @@ async def upload_file(
         request_id=request_id,
         user_id=current_user.id,
         file_name=result["original_filename"],
-        status="validated" if validation["valid"] else "invalid",
+        status="uploaded" if validation["valid"] else "invalid",
     )
 
     db.add(contribution)
     db.commit()
     db.refresh(contribution)
 
+    # Every readable upload goes through the AI validation automatically;
+    # it sets the contribution's status to validated or needs_review and
+    # saves the full report. It runs in a worker thread so a large file
+    # does not hold up the server's other requests.
+    if validation["valid"]:
+        ai_validation = await run_in_threadpool(
+            check_uploaded_contribution, db, contribution, result["file_path"]
+        )
+    else:
+        ai_validation = {"status": "invalid", "reason": "File failed the basic upload checks"}
+
     return {
         "message": "File uploaded successfully",
         "contribution_id": contribution.id,
         "file": result,
         "validation": validation,
+        "ai_validation": ai_validation,
     }

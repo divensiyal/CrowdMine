@@ -5,12 +5,17 @@ import {
   getRequest,
   publishRequest,
   closeRequest,
+  reopenRequest,
 } from "../../services/api/requests";
 
 import { getSchemaFields } from "../../services/api/schema";
+import { getRequestReviewQueue } from "../../services/api/aiValidation";
 
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorState from "../../components/common/ErrorState";
+import StatusBadge from "../../components/validation/StatusBadge";
+import FlaggedEntries from "../../components/validation/FlaggedEntries";
+import CategoryBadge from "../../components/common/CategoryBadge";
 
 import "./RequestDetailsPage.css";
 
@@ -19,6 +24,9 @@ function RequestDetailsPage() {
 
   const [request, setRequest] = useState(null);
   const [schema, setSchema] = useState([]);
+
+  // Contributions received, with their automatic check status.
+  const [reviewQueue, setReviewQueue] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,6 +44,17 @@ function RequestDetailsPage() {
 
         setRequest(requestData);
         setSchema(schemaData);
+
+        try {
+          const queue = await getRequestReviewQueue(id);
+          setReviewQueue(queue.contributions || []);
+        } catch (queueError) {
+          console.error(
+            "Failed to load contributions:",
+            queueError
+          );
+          setReviewQueue([]);
+        }
       } catch (error) {
         console.error("Failed to load request:", error);
 
@@ -96,6 +115,32 @@ function RequestDetailsPage() {
 
       setError(
         error.message || "Unable to close the request."
+      );
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  }
+
+  async function handleReopen() {
+    try {
+      setIsUpdatingStatus(true);
+      setError("");
+
+      const response = await reopenRequest(id);
+
+      setRequest((previous) => ({
+        ...previous,
+        ...response,
+        status: "published",
+      }));
+    } catch (error) {
+      console.error(
+        "Failed to reopen request:",
+        error
+      );
+
+      setError(
+        error.message || "Unable to reopen the request."
       );
     } finally {
       setIsUpdatingStatus(false);
@@ -186,6 +231,20 @@ function RequestDetailsPage() {
                 </Link>
               </>
             )}
+
+            {/* Closed → Reopen (published again) */}
+            {request.status === "closed" && (
+              <button
+                type="button"
+                className="request-publish-button"
+                onClick={handleReopen}
+                disabled={isUpdatingStatus}
+              >
+                {isUpdatingStatus
+                  ? "Reopening..."
+                  : "Reopen Request"}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -212,6 +271,14 @@ function RequestDetailsPage() {
 
           <strong>
             {request.target_records}
+          </strong>
+        </div>
+
+        <div className="request-details-card">
+          <span>Category</span>
+
+          <strong>
+            <CategoryBadge name={request.category} />
           </strong>
         </div>
 
@@ -279,6 +346,69 @@ function RequestDetailsPage() {
           </div>
         )}
       </section>
+
+      {/* Contributions received, checked automatically */}
+      <section className="request-schema-section">
+        <div className="request-section-header">
+          <div>
+            <h2>Contributions</h2>
+
+            <p>
+              Every contribution is checked
+              automatically. Those that need your
+              attention are listed first.
+            </p>
+          </div>
+        </div>
+
+        {reviewQueue.length === 0 ? (
+          <div className="request-schema-empty">
+            No contributions yet.
+          </div>
+        ) : (
+          <div className="request-review-list">
+            {reviewQueue.map((item) => (
+              <Link
+                key={item.contribution_id}
+                to={`/contributions/${item.contribution_id}`}
+                className="request-review-item"
+              >
+                <div>
+                  <strong>
+                    {item.file_name ||
+                      `Contribution #${item.contribution_id}`}
+                  </strong>
+
+                  <span>
+                    {item.summary
+                      ? `${item.summary.flagged_rows ?? 0} of ${
+                          item.summary.total_rows ?? "?"
+                        } rows flagged`
+                      : "No automatic check report"}
+                    {item.summary?.quality_score != null &&
+                      ` · quality ${Math.round(
+                        item.summary.quality_score * 100
+                      )} / 100`}
+                  </span>
+                </div>
+
+                {/* Contributions from before automatic checking may say
+                    "validated" only because the file could be opened. */}
+                <StatusBadge
+                  status={
+                    !item.summary && item.status === "validated"
+                      ? "uploaded"
+                      : item.status
+                  }
+                />
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Everything the automatic check flagged, to remove or keep */}
+      {reviewQueue.length > 0 && <FlaggedEntries requestId={id} />}
     </div>
   );
 }

@@ -11,19 +11,19 @@
 .contribution-details-back {
   display: inline-flex;
   margin-bottom: 28px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .contribution-details-back:hover {
-  color: #111827;
+  color: var(--text-strong);
 }
 
 .contribution-details-eyebrow {
   margin-bottom: 8px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -32,13 +32,13 @@
 
 .contribution-details-header h1 {
   margin-bottom: 8px;
-  color: #111827;
+  color: var(--text-strong);
   font-size: 30px;
   line-height: 1.2;
 }
 
 .contribution-details-description {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -46,8 +46,8 @@
 .contribution-details-card {
   margin-bottom: 20px;
   padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
 }
 
@@ -61,12 +61,12 @@
 
 .contribution-details-card-header h2 {
   margin-bottom: 5px;
-  color: #111827;
+  color: var(--text-strong);
   font-size: 18px;
 }
 
 .contribution-details-card-header p {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -104,21 +104,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  background: #e5e7eb;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 .contribution-details-item {
   padding: 18px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .contribution-details-item span,
 .contribution-details-notes > span {
   display: block;
   margin-bottom: 6px;
-  color: #9ca3af;
+  color: var(--text-faint);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -126,7 +126,7 @@
 }
 
 .contribution-details-item strong {
-  color: #111827;
+  color: var(--text-strong);
   font-size: 14px;
   word-break: break-word;
 }
@@ -134,11 +134,11 @@
 .contribution-details-notes {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--border);
 }
 
 .contribution-details-notes p {
-  color: #4b5563;
+  color: var(--text);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -149,26 +149,26 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 
 .contribution-request-summary span {
-  color: #111827;
+  color: var(--text-strong);
   font-size: 14px;
   font-weight: 600;
 }
 
 .contribution-request-link {
-  color: #4b5563;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
 .contribution-request-link:hover {
-  color: #111827;
+  color: var(--text-strong);
 }
 
 @media (max-width: 640px) {
@@ -188,4 +188,33 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+/* Automatic check */
+
+.contribution-check-empty {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.contribution-check-heading {
+  margin: 24px 0 12px;
+  color: var(--text-strong);
+  font-size: 16px;
+}
+
+.contribution-check-how {
+  margin-top: 20px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.contribution-check-how summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.contribution-check-how ul {
+  margin-top: 10px;
+  padding-left: 20px;
+  line-height: 1.6;
 }

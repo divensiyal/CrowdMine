@@ -11,14 +11,14 @@
 .edit-dataset-back {
   display: inline-block;
   margin-bottom: 24px;
-  color: #555;
+  color: var(--text);
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
 }
 
 .edit-dataset-back:hover {
-  color: #111;
+  color: var(--text-strong);
 }
 
 .edit-dataset-eyebrow {
@@ -26,25 +26,25 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #777;
+  color: var(--text-muted);
 }
 
 .edit-dataset-header h1 {
   margin: 0;
   font-size: 32px;
-  color: #111;
+  color: var(--text-strong);
 }
 
 .edit-dataset-header p:last-child {
   margin-top: 10px;
-  color: #666;
+  color: var(--text-muted);
 }
 
 .edit-dataset-card {
   padding: 28px;
   border: 1px solid #e2e5e9;
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .edit-dataset-field {
@@ -56,7 +56,7 @@
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: #222;
+  color: var(--text-strong);
 }
 
 .edit-dataset-field input,
@@ -65,10 +65,10 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px 14px;
-  border: 1px solid #d5d9e0;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
-  background: #fff;
-  color: #111;
+  background: var(--surface);
+  color: var(--text-strong);
   font-size: 14px;
   font-family: inherit;
 }
@@ -81,7 +81,7 @@
 .edit-dataset-field textarea:focus,
 .edit-dataset-field select:focus {
   outline: none;
-  border-color: #111;
+  border-color: var(--primary);
 }
 
 .edit-dataset-error,
@@ -123,15 +123,15 @@
 }
 
 .edit-dataset-cancel {
-  border: 1px solid #d5d9e0;
-  background: #fff;
-  color: #222;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-strong);
 }
 
 .edit-dataset-submit {
-  border: 1px solid #111;
-  background: #111;
-  color: #fff;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .edit-dataset-submit:disabled {

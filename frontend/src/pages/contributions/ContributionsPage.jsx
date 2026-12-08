@@ -5,6 +5,7 @@ import { getMyContributions } from "../../services/api/contributions";
 
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorState from "../../components/common/ErrorState";
+import StatusBadge from "../../components/validation/StatusBadge";
 
 import "./ContributionsPage.css";
 
@@ -112,11 +113,7 @@ function ContributionsPage() {
                         "Unnamed contribution"}
                     </h3>
 
-                    <span
-                      className={`contribution-status contribution-status--${contribution.status}`}
-                    >
-                      {contribution.status}
-                    </span>
+                    <StatusBadge status={contribution.status} />
                   </div>
 
                   <div className="contribution-card__meta">

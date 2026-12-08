@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getRequest, updateRequest } from "../../services/api/requests";
+import { CATEGORY_NAMES } from "../../constants/categories";
 import "./EditRequestPage.css";
 
 function EditRequestPage() {
@@ -10,6 +11,7 @@ function EditRequestPage() {
   const [form, setForm] = useState({
     title: "",
     description: "",
+    category: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -28,6 +30,7 @@ function EditRequestPage() {
         setForm({
           title: data.title || "",
           description: data.description || "",
+          category: data.category || "",
         });
       } catch (err) {
         setError(err.message || "Failed to load request.");
@@ -69,6 +72,7 @@ function EditRequestPage() {
       await updateRequest(id, {
         title: form.title.trim(),
         description: form.description.trim(),
+        ...(form.category && { category: form.category }),
       });
 
       setSuccess("Request updated successfully.");
@@ -149,6 +153,24 @@ function EditRequestPage() {
               onChange={handleChange}
               placeholder="Describe the data you need"
             />
+          </div>
+
+          <div className="edit-request-field">
+            <label htmlFor="category">Category</label>
+
+            <select
+              id="category"
+              name="category"
+              value={form.category}
+              onChange={handleChange}
+            >
+              <option value="">Choose a category</option>
+              {CATEGORY_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {error && (

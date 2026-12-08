@@ -202,6 +202,10 @@ function SchemaBuilderPage() {
                           Number
                         </option>
 
+                        <option value="integer">
+                          Whole number
+                        </option>
+
                         <option value="boolean">
                           Boolean
                         </option>
@@ -212,6 +216,10 @@ function SchemaBuilderPage() {
 
                         <option value="url">
                           URL
+                        </option>
+
+                        <option value="image">
+                          Image (uploaded as a ZIP)
                         </option>
                       </select>
                     </div>

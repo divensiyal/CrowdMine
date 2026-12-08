@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createRequest } from "../../services/api/requests";
+import { CATEGORY_NAMES } from "../../constants/categories";
 import "./CreateRequestPage.css";
 
 function CreateRequestPage() {
@@ -10,6 +11,7 @@ function CreateRequestPage() {
     title: "",
     description: "",
     targetRecords: "100",
+    category: "",
   });
 
   const [error, setError] = useState("");
@@ -54,6 +56,7 @@ function CreateRequestPage() {
         title: formData.title.trim(),
         description: formData.description.trim(),
         target_records: targetRecords,
+        category: formData.category || null,
       });
 
       console.log("Request created:", response);
@@ -148,6 +151,28 @@ function CreateRequestPage() {
 
             <small className="form-help">
               The number of contributions you want to collect.
+            </small>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="category">Category</label>
+
+            <select
+              id="category"
+              name="category"
+              value={formData.category}
+              onChange={handleChange}
+            >
+              <option value="">Choose a category</option>
+              {CATEGORY_NAMES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+
+            <small className="form-help">
+              Helps contributors find your request on the Explore page.
             </small>
           </div>
         </div>

@@ -10,7 +10,7 @@
 
 .profile-eyebrow {
   margin-bottom: 8px;
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -19,20 +19,20 @@
 
 .profile-header h1 {
   margin-bottom: 8px;
-  color: #111827;
+  color: var(--text-strong);
   font-size: 32px;
 }
 
 .profile-description {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 14px;
 }
 
 .profile-card {
   margin-bottom: 20px;
   padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 14px;
 }
 
@@ -42,12 +42,12 @@
 
 .profile-card-header h2 {
   margin-bottom: 5px;
-  color: #111827;
+  color: var(--text-strong);
   font-size: 18px;
 }
 
 .profile-card-header p {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .profile-field label {
-  color: #374151;
+  color: var(--text);
   font-size: 13px;
   font-weight: 600;
 }
@@ -72,10 +72,10 @@
 .profile-field input {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   outline: none;
-  color: #111827;
+  color: var(--text-strong);
   font-size: 14px;
 }
 
@@ -91,17 +91,17 @@
 
 .profile-save-button {
   padding: 10px 16px;
-  background: #111827;
-  border: 1px solid #111827;
+  background: var(--primary);
+  border: 1px solid var(--primary);
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--on-primary);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
 }
 
 .profile-save-button:hover {
-  background: #1f2937;
+  background: var(--primary-hover);
 }
 
 .profile-save-button:disabled {
@@ -128,10 +128,10 @@
 
 .profile-account-id {
   padding: 14px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
   border-radius: 8px;
-  color: #374151;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
