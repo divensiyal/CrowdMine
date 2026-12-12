@@ -42,6 +42,16 @@ function RegisterPage() {
       return;
     }
 
+    if (formData.name.trim().length < 3) {
+      setError("Username must be at least 3 characters.");
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -52,7 +62,7 @@ function RegisterPage() {
       setError("");
 
       await registerUser({
-        username: formData.name,
+        username: formData.name.trim(),
         email: formData.email,
         password: formData.password,
       });

@@ -71,6 +71,11 @@ function DashboardPage() {
     (request) => request.status === "published"
   );
 
+  const awaitingReview = requests.reduce(
+    (total, request) => total + (request.progress?.pending_review || 0),
+    0
+  );
+
   return (
     <div className="dashboard-page">
       <div className="dashboard-header">
@@ -90,6 +95,16 @@ function DashboardPage() {
           </p>
         </div>
       </div>
+
+      {awaitingReview > 0 && (
+        <Link to="/requests" className="dashboard-review-banner">
+          <strong>
+            {awaitingReview} contribution
+            {awaitingReview === 1 ? "" : "s"} awaiting your review
+          </strong>
+          <span>Review now →</span>
+        </Link>
+      )}
 
       <div className="dashboard-grid">
         <div className="dashboard-card">

@@ -49,6 +49,20 @@ export function AuthProvider({ children }) {
     );
   }
 
+  // Keep the navbar etc. in sync after the profile is edited.
+  function updateUser(changes) {
+    setUser((previous) => {
+      const nextUser = { ...previous, ...changes };
+
+      localStorage.setItem(
+        "crowdmine_auth",
+        JSON.stringify({ user: nextUser, token })
+      );
+
+      return nextUser;
+    });
+  }
+
   function logout() {
     setUser(null);
     setToken(null);
@@ -63,6 +77,7 @@ export function AuthProvider({ children }) {
         token,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}
@@ -70,6 +85,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }

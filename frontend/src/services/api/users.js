@@ -10,3 +10,13 @@ export async function updateCurrentUser(userData) {
     body: JSON.stringify(userData),
   });
 }
+
+export async function changePassword(currentPassword, newPassword) {
+  return apiClient("/api/users/me/password", {
+    method: "PUT",
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  });
+}

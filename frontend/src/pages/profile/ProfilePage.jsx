@@ -1,16 +1,128 @@
 import { useEffect, useState } from "react";
 
 import {
+  changePassword,
   getCurrentUser,
   updateCurrentUser,
 } from "../../services/api/users";
+import { useAuth } from "../../context/AuthContext";
 
 import LoadingSpinner from "../../components/common/LoadingSpinner";
 import ErrorState from "../../components/common/ErrorState";
 
 import "./ProfilePage.css";
 
+function PasswordSection() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState(null);
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setMessage(null);
+
+    if (newPassword.length < 8) {
+      setMessage({
+        type: "error",
+        text: "New password must be at least 8 characters.",
+      });
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setMessage({ type: "error", text: "New passwords do not match." });
+      return;
+    }
+
+    try {
+      setSaving(true);
+      await changePassword(currentPassword, newPassword);
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setMessage({ type: "success", text: "Password changed successfully." });
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: error.message || "Unable to change your password.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="profile-card">
+      <div className="profile-card-header">
+        <div>
+          <h2>Change Password</h2>
+          <p>Use at least 8 characters.</p>
+        </div>
+      </div>
+
+      {message && (
+        <div className={`profile-message profile-message--${message.type}`}>
+          {message.text}
+        </div>
+      )}
+
+      <form className="profile-form" onSubmit={handleSubmit}>
+        <div className="profile-field">
+          <label htmlFor="current-password">Current password</label>
+          <input
+            id="current-password"
+            type="password"
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="profile-field">
+          <label htmlFor="new-password">New password</label>
+          <input
+            id="new-password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(event) => setNewPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="profile-field">
+          <label htmlFor="confirm-password">Confirm new password</label>
+          <input
+            id="confirm-password"
+            type="password"
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+            required
+          />
+        </div>
+
+        <div className="profile-form-actions">
+          <button
+            type="submit"
+            className="profile-save-button"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Change Password"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 function ProfilePage() {
+  const { updateUser } = useAuth();
+
   const [user, setUser] = useState(null);
 
   const [username, setUsername] = useState("");
@@ -64,7 +176,12 @@ function ProfilePage() {
         email,
       });
 
-      setUser(response);
+      setUser((previous) => ({ ...previous, ...response }));
+
+      updateUser({
+        username: response.username,
+        email: response.email,
+      });
 
       setSuccess(
         "Profile updated successfully."
@@ -179,6 +296,8 @@ function ProfilePage() {
           </div>
         </form>
       </section>
+
+      <PasswordSection />
 
       {user?.id && (
         <section className="profile-card">

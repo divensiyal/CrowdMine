@@ -227,3 +227,33 @@
   color: #dc2626;
   font-size: 14px;
 }
+.dataset-details-item a {
+  color: #111827;
+  text-decoration: underline;
+}
+
+.dataset-access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dataset-access-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.dataset-details-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}

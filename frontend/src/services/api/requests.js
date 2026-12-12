@@ -43,3 +43,22 @@ export async function closeRequest(requestId) {
 export async function discoverRequests() {
   return apiClient("/api/requests/discover");
 }
+export async function getRequestProgress(requestId) {
+  return apiClient(`/api/requests/${requestId}/progress`);
+}
+
+// Contributions received for one of your requests.
+export async function getRequestContributions(requestId, status) {
+  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+
+  return apiClient(`/api/requests/${requestId}/contributions${query}`);
+}
+
+// Merge accepted contributions into the request's dataset
+// (creates it the first time, rebuilds it afterwards).
+export async function buildRequestDataset(requestId, options = {}) {
+  return apiClient(`/api/requests/${requestId}/dataset`, {
+    method: "POST",
+    body: JSON.stringify(options),
+  });
+}

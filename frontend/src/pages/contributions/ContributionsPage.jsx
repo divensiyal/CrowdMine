@@ -115,7 +115,9 @@ function ContributionsPage() {
                     <span
                       className={`contribution-status contribution-status--${contribution.status}`}
                     >
-                      {contribution.status}
+                      {contribution.status === "validated"
+                        ? "awaiting review"
+                        : contribution.status}
                     </span>
                   </div>
 
@@ -127,6 +129,21 @@ function ContributionsPage() {
                     <span>
                       Request #{contribution.request_id}
                     </span>
+
+                    {contribution.total_records > 0 && (
+                      <span>
+                        {contribution.valid_records} /{" "}
+                        {contribution.total_records} valid rows
+                      </span>
+                    )}
+
+                    {contribution.quality_score !== null &&
+                      contribution.quality_score !== undefined && (
+                        <span>
+                          Quality{" "}
+                          {Math.round(contribution.quality_score * 100)}%
+                        </span>
+                      )}
                   </div>
 
                   {contribution.notes && (

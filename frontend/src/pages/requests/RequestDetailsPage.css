@@ -240,3 +240,33 @@
 .request-edit-button:hover {
   background: #f5f6f8;
 }
+.request-details-actions {
+  flex-wrap: wrap;
+}
+
+.request-details-status {
+  text-transform: capitalize;
+}
+
+.schema-table-header--wide,
+.schema-table-row--wide {
+  grid-template-columns: 2fr 1fr 0.8fr 2fr;
+}
+
+.schema-table-description {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.request-schema-section {
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .schema-table-header--wide,
+  .schema-table-row--wide {
+    grid-template-columns: 1fr;
+  }
+}

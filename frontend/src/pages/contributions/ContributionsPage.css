@@ -130,8 +130,18 @@
 }
 
 .contribution-status--validated {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.contribution-status--accepted {
   background: #dcfce7;
   color: #166534;
+}
+
+.contribution-status--rejected {
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .contribution-status--invalid {

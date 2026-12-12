@@ -296,3 +296,25 @@
     flex-shrink: 0;
   }
 }
+.request-card__pending {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.requests-search {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.requests-search:focus {
+  outline: none;
+  border-color: #111827;
+}

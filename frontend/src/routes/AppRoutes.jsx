@@ -40,17 +40,17 @@ function AppRoutes() {
       />
 
       {/* Protected Routes */}
-
-      <Route
-        path="/datasets/:id/edit"
-        element={<EditDatasetPage />}
-      />
-      <Route
-        path="/datasets/create"
-        element={<CreateDatasetPage />}
-      />
-
       <Route element={<ProtectedRoute />}>
+        <Route
+          path="/datasets/create"
+          element={<CreateDatasetPage />}
+        />
+
+        <Route
+          path="/datasets/:id/edit"
+          element={<EditDatasetPage />}
+        />
+
         <Route
           path="/dashboard"
           element={<DashboardPage />}

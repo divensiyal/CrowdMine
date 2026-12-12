@@ -12,9 +12,8 @@ import ErrorState from "../../components/common/ErrorState";
 import "./RequestsPage.css";
 
 function RequestCard({ request, ownRequest = false }) {
-  const destination = ownRequest
-    ? `/requests/${request.id}`
-    : `/requests/${request.id}/contribute`;
+  const destination = `/requests/${request.id}`;
+  const progress = request.progress;
 
   return (
     <Link
@@ -39,8 +38,29 @@ function RequestCard({ request, ownRequest = false }) {
 
         <div className="request-card__meta">
           <span>
-            Target: {request.target_records}
+            {progress
+              ? `${progress.accepted_records} / ${request.target_records} records`
+              : `Target: ${request.target_records}`}
           </span>
+
+          {!ownRequest && request.schema && (
+            <span>
+              {request.schema.length} field
+              {request.schema.length === 1 ? "" : "s"}
+            </span>
+          )}
+
+          {!ownRequest && request.owner_username && (
+            <span>
+              By {request.owner_username}
+            </span>
+          )}
+
+          {ownRequest && progress?.pending_review > 0 && (
+            <span className="request-card__pending">
+              {progress.pending_review} to review
+            </span>
+          )}
 
           <span>
             Request #{request.id}
@@ -61,6 +81,8 @@ function RequestsPage() {
   const [myRequests, setMyRequests] = useState([]);
   const [discoverableRequests, setDiscoverableRequests] =
     useState([]);
+
+  const [search, setSearch] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -116,6 +138,20 @@ function RequestsPage() {
   const closedMyRequests = myRequests.filter(
     (request) => request.status === "closed"
   );
+
+  const searchTerm = search.trim().toLowerCase();
+
+  const filteredDiscoverable = searchTerm
+    ? discoverableRequests.filter((request) =>
+        [
+          request.title,
+          request.description,
+          ...(request.schema || []).map((field) => field.field_name),
+        ]
+          .filter(Boolean)
+          .some((text) => text.toLowerCase().includes(searchTerm))
+      )
+    : discoverableRequests;
 
   return (
     <div className="requests-page">
@@ -263,6 +299,16 @@ function RequestsPage() {
           </span>
         </div>
 
+        {discoverableRequests.length > 0 && (
+          <input
+            type="search"
+            className="requests-search"
+            placeholder="Search by title, description or field name…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        )}
+
         {discoverableRequests.length === 0 ? (
           <div className="requests-empty">
             <h3>No published requests available</h3>
@@ -272,9 +318,13 @@ function RequestsPage() {
               other users available for contribution.
             </p>
           </div>
+        ) : filteredDiscoverable.length === 0 ? (
+          <div className="requests-empty">
+            <p>No requests match “{search}”.</p>
+          </div>
         ) : (
           <div className="requests-list">
-            {discoverableRequests.map(
+            {filteredDiscoverable.map(
               (request) => (
                 <RequestCard
                   key={request.id}

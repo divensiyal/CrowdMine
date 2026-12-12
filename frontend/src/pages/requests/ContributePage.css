@@ -349,3 +349,38 @@
     flex-wrap: wrap;
   }
 }
+/* Dynamic form contributions */
+
+.contribute-form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.contribute-form-row {
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fcfcfd;
+}
+
+.contribute-form-row__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: #111827;
+}
+
+.contribute-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.contribute-required {
+  color: #dc2626;
+}

@@ -189,3 +189,29 @@
     flex-direction: column;
   }
 }
+.contribution-details-description a {
+  color: #111827;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.contribution-review-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 16px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.contribution-details-status--accepted {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.contribution-details-status--rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}

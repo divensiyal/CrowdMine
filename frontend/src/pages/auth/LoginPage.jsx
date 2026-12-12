@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 
 import { loginUser } from "../../services/api/auth";
 import { useAuth } from "../../context/AuthContext";
@@ -7,8 +12,15 @@ import { useAuth } from "../../context/AuthContext";
 import "./Auth.css";
 
 function LoginPage() {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const registered = location.state?.registered;
+  const registeredEmail = location.state?.email || "";
+  const sessionExpired = searchParams.get("expired") === "1";
+
   const [formData, setFormData] = useState({
-    email: "",
+    email: registeredEmail,
     password: "",
   });
 
@@ -18,11 +30,8 @@ function LoginPage() {
   const { login, user } = useAuth();
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   const redirectTo = location.state?.from?.pathname || "/dashboard";
-  const registered = location.state?.registered;
-  const registeredEmail = location.state?.email || "";
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -76,6 +85,18 @@ function LoginPage() {
           <h1>Welcome back</h1>
           <p>Sign in to continue to CrowdMine.</p>
         </div>
+
+        {registered && (
+          <p className="auth-notice auth-notice--success">
+            Account created. Sign in to get started.
+          </p>
+        )}
+
+        {sessionExpired && !registered && (
+          <p className="auth-notice">
+            Your session expired. Please sign in again.
+          </p>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">

@@ -46,6 +46,25 @@ function DatasetCard({ dataset }) {
               Status: {dataset.status}
             </span>
           )}
+
+          <span>
+            {dataset.record_count ?? 0} records
+          </span>
+
+          {dataset.quality_score !== null &&
+            dataset.quality_score !== undefined && (
+              <span>
+                Quality {Math.round(dataset.quality_score * 100)}%
+              </span>
+            )}
+
+          {dataset.is_owner ? (
+            <span>Yours</span>
+          ) : (
+            dataset.owner_username && (
+              <span>By {dataset.owner_username}</span>
+            )
+          )}
         </div>
       </div>
 
