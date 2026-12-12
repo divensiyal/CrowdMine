@@ -1,12 +1,14 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
 from app.database.connection import get_db
-from app.models.contribution import Contribution
-from app.models.dataset_request import DatasetRequest
 from app.models.user import User
-from app.services.data_validation import validate_file
+from app.services.contribution_service import (
+    get_open_request,
+    process_uploaded_file,
+    store_contribution,
+)
 from app.services.file_upload import save_uploaded_file
 
 
@@ -20,18 +22,20 @@ router = APIRouter(
 async def upload_file(
     request_id: int,
     file: UploadFile = File(...),
+    notes: str | None = Form(default=None),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    dataset_request = db.query(DatasetRequest).filter(
-        DatasetRequest.id == request_id
-    ).first()
+    """
+    Upload a CSV / TSV / Excel / JSON file as a contribution.
 
-    if not dataset_request:
-        raise HTTPException(
-            status_code=404,
-            detail="Dataset request not found"
-        )
+    The file runs through the full pipeline (parse, standardize,
+    compatibility check, schema validation, duplicate detection, quality
+    scoring). Contributions with at least one valid row are stored as
+    ``validated`` and wait for the requester's review; otherwise they are
+    stored as ``invalid`` with the report explaining why.
+    """
+    get_open_request(db, request_id)
 
     result = await save_uploaded_file(
         file=file,
@@ -39,22 +43,30 @@ async def upload_file(
         request_id=request_id,
     )
 
-    validation = validate_file(result["file_path"])
+    report, clean_records = process_uploaded_file(
+        db, request_id, result["file_path"]
+    )
 
-    contribution = Contribution(
+    contribution = store_contribution(
+        db,
         request_id=request_id,
         user_id=current_user.id,
         file_name=result["original_filename"],
-        status="validated" if validation["valid"] else "invalid",
+        file_path=result["file_path"],
+        source="upload",
+        report=report,
+        clean_records=clean_records,
+        notes=notes,
     )
-
-    db.add(contribution)
-    db.commit()
-    db.refresh(contribution)
 
     return {
         "message": "File uploaded successfully",
         "contribution_id": contribution.id,
-        "file": result,
-        "validation": validation,
+        "status": contribution.status,
+        "file": {
+            "original_filename": result["original_filename"],
+            "stored_filename": result["stored_filename"],
+            "file_size": result["file_size"],
+        },
+        "validation": report,
     }

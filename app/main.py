@@ -1,4 +1,7 @@
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, requests, schema, users, datasets
 from app.api.uploads import router as upload_router
@@ -19,7 +22,28 @@ init_db()
 app = FastAPI(
     title="CrowdMine API",
     description="CrowdMine collaborative data collection and dataset generation platform",
-    version="0.1.0"
+    version="0.2.0"
+)
+
+
+# The React dev server (Vite) runs on a different port than the API, so the
+# browser needs CORS headers. Override with a comma-separated CORS_ORIGINS.
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
+    if origin.strip()
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 
@@ -49,6 +73,7 @@ def home():
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     return {
         "status": "healthy"

@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt
 
-from app.core.jwt import settings, ALGORITHM
+from app.core.dependencies import get_current_user
+from app.models.user import User
 from app.services.data_quality import calculate_quality
 
 
@@ -11,8 +10,6 @@ router = APIRouter(
     tags=["Data Quality"]
 )
 
-security = HTTPBearer()
-
 
 @router.post("/")
 def quality_check(
@@ -20,14 +17,8 @@ def quality_check(
     valid_records: int,
     missing_values: int = 0,
     duplicate_records: int = 0,
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    current_user: User = Depends(get_current_user),
 ):
-    jwt.decode(
-        credentials.credentials,
-        settings.JWT_SECRET_KEY,
-        algorithms=[ALGORITHM]
-    )
-
     return calculate_quality(
         total_records,
         valid_records,

@@ -8,6 +8,7 @@ from app.models.dataset_request import DatasetRequest
 from app.models.schema_field import SchemaField
 from app.models.user import User
 from app.schemas.schema import SchemaFieldCreate, SchemaFieldUpdate
+from app.core.access import get_visible_request
 from app.core.dependencies import get_current_user
 
 
@@ -111,20 +112,13 @@ def get_schema_fields(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    request = db.query(DatasetRequest).filter(
-        DatasetRequest.id == request_id,
-        DatasetRequest.user_id == current_user.id
-    ).first()
-
-    if not request:
-        raise HTTPException(
-            status_code=404,
-            detail="Dataset request not found"
-        )
+    # Contributors need the schema too, so published/closed requests are
+    # readable by any signed-in user; drafts stay private to the owner.
+    get_visible_request(db, request_id, current_user)
 
     fields = db.query(SchemaField).filter(
         SchemaField.request_id == request_id
-    ).all()
+    ).order_by(SchemaField.id).all()
 
     result = []
 

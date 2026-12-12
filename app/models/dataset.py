@@ -15,6 +15,14 @@ class Dataset(Base):
         nullable=True
     )
 
+    # Owner of the dataset. Older rows created before this column existed are
+    # backfilled from the linked request's owner (see init_db).
+    owner_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=True
+    )
+
     title = Column(
         String(200),
         nullable=False
@@ -48,12 +56,17 @@ class Dataset(Base):
     )
 
     visibility = Column(
-    String(20),
-    default="private",
-    nullable=False
+        String(20),
+        default="private",
+        nullable=False
     )
 
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now()
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        nullable=True
     )

@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt
 
-from app.core.jwt import settings, ALGORITHM
+from app.core.dependencies import get_current_user
+from app.models.user import User
 from app.services.compatibility import check_compatibility
 
 
@@ -11,21 +10,13 @@ router = APIRouter(
     tags=["Compatibility Engine"]
 )
 
-security = HTTPBearer()
-
 
 @router.post("/")
 def compatibility_check(
     expected_columns: list[str],
     actual_columns: list[str],
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    current_user: User = Depends(get_current_user),
 ):
-    jwt.decode(
-        credentials.credentials,
-        settings.JWT_SECRET_KEY,
-        algorithms=[ALGORITHM]
-    )
-
     return check_compatibility(
         expected_columns,
         actual_columns

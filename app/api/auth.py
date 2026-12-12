@@ -94,3 +94,21 @@ def logout_user(
     return {
         "message": "Logout successful!"
     }
+
+
+@router.post("/refresh")
+def refresh_token(
+    current_user: User = Depends(get_current_user)
+):
+    """Issue a fresh access token for a user whose token is still valid."""
+    access_token = create_access_token(
+        data={"sub": str(current_user.id)}
+    )
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user_id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email
+    }
